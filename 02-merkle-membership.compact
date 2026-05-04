@@ -28,7 +28,8 @@ export circuit proveMembership(): [] {
 }
 
 // Update the committed root on-chain (admin/setup operation).
-// newRoot is a public circuit parameter — no disclose() needed.
+// disclose() is required: exported circuit parameters are treated as
+// potentially witness-tainted when stored to the public ledger.
 export circuit updateRoot(newRoot: Field): [] {
-    treeRoot = newRoot;
+    treeRoot = disclose(newRoot);
 }
