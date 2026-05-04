@@ -1,0 +1,20 @@
+// 01-range-proof.compact
+// Side-by-side example 1: Age range proof
+// Demonstrates: witness, Uint<8> type bounds, assert() as constraints
+// Companion to: bounty-294 article (Thinking in Compact: A Guide for Circom Developers)
+
+pragma language_version >= 0.20;
+import CompactStandardLibrary;
+
+// Witness supplies the private age value off-chain
+witness privateAge(): Uint<8>;
+
+// Proves age is between 18 and 120 without revealing the exact value.
+// In Circom you'd use LessThan(8) + GreaterEqThan(8) components wired manually.
+// In Compact, Uint<8> already constrains 0-255 by the type, and
+// assert() replaces component wiring.
+export circuit proveAgeRange(): [] {
+    const age = privateAge();
+    assert(age >= 18, "Must be at least 18 years old");
+    assert(age < 120, "Age exceeds expected maximum");
+}

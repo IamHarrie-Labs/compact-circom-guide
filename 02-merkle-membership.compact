@@ -1,0 +1,34 @@
+// 02-merkle-membership.compact
+// Side-by-side example 2: Merkle membership proof
+// Demonstrates: ledger Field, MerkleTreePath witness, merkleTreePathRoot circuit
+// Companion to: bounty-294 article (Thinking in Compact: A Guide for Circom Developers)
+//
+// In Circom this requires ~40 lines of manual component wiring (MultiMux1, Poseidon per level).
+// In Compact, merkleTreePathRoot() handles path traversal and hashing internally.
+
+pragma language_version >= 0.20;
+import CompactStandardLibrary;
+
+// The Merkle root lives on-chain, publicly visible to all
+export ledger treeRoot: Field;
+
+// The full membership path stays private — provided off-chain by the TypeScript witness
+witness getMembershipPath(): MerkleTreePath<20, Bytes<32>>;
+
+// Prove that a private leaf exists in the committed Merkle tree.
+// The path (leaf + sibling hashes + directions) is private witness data.
+// The on-chain root is compared against the locally computed root.
+export circuit proveMembership(): [] {
+    const path = getMembershipPath();
+    const computed = merkleTreePathRoot<20, Bytes<32>>(path);
+    assert(
+        computed.field == treeRoot,
+        "Proof failed: leaf is not in the committed Merkle tree"
+    );
+}
+
+// Update the committed root on-chain (admin/setup operation).
+// newRoot is a public circuit parameter — no disclose() needed.
+export circuit updateRoot(newRoot: Field): [] {
+    treeRoot = newRoot;
+}
