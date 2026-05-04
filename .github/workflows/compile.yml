@@ -1,0 +1,40 @@
+name: Compile Compact Contracts
+
+on:
+  push:
+    branches: [ master, main ]
+  workflow_dispatch:
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Compact compiler
+        run: |
+          curl --proto '=https' --tlsv1.2 -LsSf \
+            https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
+          echo "$HOME/.compact/bin" >> $GITHUB_PATH
+
+      - name: Show compiler version
+        run: compact --version
+
+      - name: Compile 01-range-proof.compact
+        run: |
+          mkdir -p out/range-proof
+          compact compile 01-range-proof.compact out/range-proof
+          echo "✅ 01-range-proof.compact compiled successfully"
+
+      - name: Compile 02-merkle-membership.compact
+        run: |
+          mkdir -p out/merkle-membership
+          compact compile 02-merkle-membership.compact out/merkle-membership
+          echo "✅ 02-merkle-membership.compact compiled successfully"
+
+      - name: Upload compilation output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiled-contracts
+          path: out/
